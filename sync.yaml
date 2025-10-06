@@ -1,0 +1,13 @@
+- name: Install Pi-holes
+  hosts: sync_hosts
+  become: true
+  roles:
+    - bootstrap
+    - updates
+    - docker-container
+
+  vars:
+    docker_containers_to_deploy:
+      - name: "nebula-sync"
+        network: "pi_network"
+    

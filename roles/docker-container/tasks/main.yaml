@@ -1,0 +1,30 @@
+- name: Create etc docker volume directory
+  ansible.builtin.file:
+    path: "/etc/{{docker.name}}"
+    state: directory
+    mode: "755"
+  loop: "{{docker_containers_to_deploy}}"
+  loop_control:
+    loop_var: docker
+
+- name: Copy docker compose file
+  ansible.builtin.template:
+    src: "../docker-compose/{{ docker.name }}/docker-compose.yml.j2"
+    dest: "/etc/{{docker.name}}/docker-compose.yml"
+  loop: "{{docker_containers_to_deploy}}"
+  loop_control:
+    loop_var: docker
+
+- name: Deploy application using docker compose
+  community.docker.docker_compose_v2:
+    project_src: /etc/{{docker.name}}
+    state: present
+  loop: "{{docker_containers_to_deploy}}"
+  loop_control:
+    loop_var: docker
+
+- name: Remove old image versions
+  community.docker.docker_prune:
+    images: true
+    images_filters:
+      dangling: false

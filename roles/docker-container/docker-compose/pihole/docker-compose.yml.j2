@@ -1,0 +1,38 @@
+services:
+  pihole:
+    container_name: "pihole_container"
+    image: pihole/pihole:latest
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "80:80/tcp" # For the web interface
+    environment:
+      TZ: '{{timezone}}'
+      FTLCONF_webserver_api_password: '{{FTLCONF_webserver_api_password}}'
+      FTLCONF_dns_upstreams: "127.0.0.1#5053"
+      FTLCONF_dns_listeningMode: 'all'
+    volumes:
+      - "/etc/pihole/pihole:/etc/pihole"
+      - "/etc/pihole/dnsmasq.d:/etc/dnsmasq.d"
+    cap_add:
+      - NET_ADMIN # Required for Pi-hole's network functions
+    restart: unless-stopped
+    networks:
+      - pihole_unbound_network
+
+  unbound:
+      image: heathcliff26/unbound:rolling-arm64
+      container_name: "unbound_container"
+      volumes:
+          - /etc/unbound/unbound_conf:/opt/unbound/etc/unbound/ # Mount a local directory for Unbound's configuration
+      ports:
+          - "127.0.0.1:5335:53/udp"
+          - "127.0.0.1:5335:53/tcp"
+      restart: unless-stopped
+      networks:
+        - pihole_unbound_network
+
+networks:
+  pihole_unbound_network:
+    external: true
+    name: "{{docker.network}}"

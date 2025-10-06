@@ -1,0 +1,18 @@
+services:
+  nebula-sync:
+    image: ghcr.io/lovelaze/nebula-sync:latest
+    container_name: nebula-sync_container
+    environment:
+    - PRIMARY=http://{{ hostvars[groups['pihole_hosts'][0]]['ansible_host'] }}|{{FTLCONF_webserver_api_password}}
+    - REPLICAS=http://{{ hostvars[groups['pihole_hosts'][1]]['ansible_host'] }}|{{FTLCONF_webserver_api_password}}
+    - FULL_SYNC=true
+    - RUN_GRAVITY=true
+    - CRON=* * * * *
+
+    networks:
+      - pihole_unbound_network
+
+networks:
+  pihole_unbound_network:
+    external: true
+    name: "{{docker.network}}"

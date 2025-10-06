@@ -1,0 +1,21 @@
+- name: Install Pi-holes
+  hosts: pihole_hosts
+  become: true
+  roles:
+    - bootstrap
+    - updates
+    - python
+    - docker
+    - docker-network
+    - docker-container
+
+  vars:
+    docker_networks_to_create:
+    - name: pi_network
+      driver: bridge
+      subnet: 172.18.0.0/16
+
+    docker_containers_to_deploy:
+      - name: "pihole"
+        network: "pi_network"
+    

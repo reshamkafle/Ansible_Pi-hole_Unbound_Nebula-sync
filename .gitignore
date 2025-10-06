@@ -1,0 +1,2 @@
+group_vars/pihole_hosts/vault.yml
+group_vars/sync_hosts/vault.yml

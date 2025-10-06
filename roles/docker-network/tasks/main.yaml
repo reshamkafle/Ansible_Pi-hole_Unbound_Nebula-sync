@@ -1,0 +1,11 @@
+- name: Create a Docker network
+  community.docker.docker_network:
+    name: "{{network.name}}"
+    state: present 
+    driver: "{{network.driver}}" 
+    ipam_config:
+      - subnet: "{{network.subnet}}"
+  loop: "{{docker_networks_to_create}}"
+  when: docker_networks_to_create is defined
+  loop_control:
+    loop_var: network

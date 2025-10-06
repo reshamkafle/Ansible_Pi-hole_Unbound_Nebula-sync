@@ -1,0 +1,26 @@
+all:
+  children:
+    pihole_hosts:
+      hosts:
+        pi1:
+          ansible_host: 192.168.139.68
+          ansible_user: pi
+
+        pi2:
+          ansible_host: 192.168.139.85
+          ansible_user: pi
+
+    sync_hosts:
+      hosts:
+        pi2:
+          ansible_host: 192.168.139.85
+          ansible_user: pi
+          
+  vars:
+    #global environment vars
+    #FTLCONF_webserver_api_password: "PassWorld!!" when not using Ansible Vault (not recommend)
+    ansible_python_interpreter: /usr/bin/python3
+    os_architecture: "arm64"
+    timezone: "Asia/Hong_Kong"
+
+    
